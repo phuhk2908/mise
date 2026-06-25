@@ -14,7 +14,6 @@ export * from "./components/Chip";
 export * from "./components/RecipeCard";
 export * from "./components/Feedback";
 export * from "./components/EmptyState";
-export * from "./components/BottomNavigation";
 export * from "./components/IconButton";
 export * from "./components/Stepper";
 export * from "./components/Slider";

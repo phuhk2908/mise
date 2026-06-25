@@ -88,7 +88,7 @@ export default function RecipeDetailScreen() {
       setServings(recipe.servings);
       setIngredients(recipe.ingredients);
     }
-  }, [recipe?.id]);
+  }, [recipe]);
 
   // ── Local handlers ──
   const handleUpdateIngredient = useCallback(async (updated: IngredientData) => {

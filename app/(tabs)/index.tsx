@@ -22,7 +22,6 @@ import { useTranslation } from "react-i18next";
 import {
   ThemedText,
   useAppTheme,
-  EmptyState,
 } from "../../src/design-system";
 import { api } from "../../convex/_generated/api";
 

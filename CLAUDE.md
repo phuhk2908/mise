@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Mise is an offline-first recipe organizer, meal planner, and shopping list generator built with Expo SDK 54 and React Native. Data lives locally in SQLite; there is no backend server or required accounts. AI features (recipe extraction from text/voice via Ollama) are entirely optional.
+Mise is a recipe organizer, meal planner, and shopping list generator built with Expo SDK 54 and React Native. The backend is [Convex](https://convex.dev) — all recipe, meal-plan, and shopping-list data lives in Convex tables and is accessed via `convex/react` hooks (`useQuery`, `useMutation`). There is no local SQLite layer; the app requires a network connection to function. AI features (recipe extraction from text/voice via Ollama/OpenAI/Anthropic/Gemini) are entirely optional.
 
 ## Commands
 
@@ -25,20 +25,20 @@ There is no test runner configured yet.
 
 ### App Shell (Expo Router)
 - `app/_layout.tsx` — Root layout: `ConvexProvider` → `ThemeProvider` → `I18nextProvider` → `SafeAreaProvider` → `AppFontLoader` → `Stack`. Also mounts a `SeedOnMount` component that triggers a Convex seed mutation once.
-- `app/(tabs)/` — Bottom-tab screens: Home (`index`), Recipes, Plan, Shopping, More. Custom tab bar in `src/design-system/components/BottomNavigation.tsx`.
+- `app/(tabs)/` — Bottom-tab screens: Home (`index`), Recipes, Plan, Shopping, More. Custom tab bar is defined inline in `app/(tabs)/_layout.tsx`.
 - `app/recipe/[id].tsx` — Recipe detail (stack push). `app/add-recipe.tsx`, `app/edit-recipe.tsx` — recipe creation/editing. `app/ai-settings.tsx`, `app/ai-review.tsx` — AI flows.
 
-### Local Data Layer (SQLite + expo-sqlite)
-- **Schema & migrations:** `src/db/schema.ts` defines tables, indexes, and FTS5 setup. `src/db/migrations.ts` tracks migration versions and seeds mock recipes on first launch.
-- **Connection:** `src/db/connection.ts` opens the DB, enables foreign keys, and drops/recreates all tables when `SCHEMA_VERSION` in `schema.ts` changes.
-- **CRUD modules:** `src/db/recipes.ts`, `src/db/mealPlans.ts`, `src/db/shoppingLists.ts` expose raw-SQL helpers. Import from `src/db/index.ts`.
-- **Tables:** `recipes`, `ingredients`, `instructions`, `meal_plans`, `planned_meals`, `shopping_lists`, `shopping_items`.
-- **FTS5:** Full-text search on recipes is best-effort; unsupported SQLite builds silently fall back to `LIKE`.
+### Backend (Convex)
+- **Schema:** `convex/schema.ts` defines 7 tables — `recipes`, `ingredients`, `instructions`, `mealPlans`, `plannedMeals`, `shoppingLists`, `shoppingItems`. Timestamps are stored as `v.number()`. See file for indexes.
+- **CRUD modules:** `convex/recipes.ts`, `convex/mealPlans.ts`, `convex/shoppingLists.ts` expose query/mutation APIs. `convex/seed.ts` seeds demo recipes; `convex/reset.ts` clears all data.
+- **Frontend access:** Screens import `api` from `convex/_generated/api` and call `useQuery`/`useMutation`.
+- When writing Convex code, **always read `convex/_generated/ai/guidelines.md` first** for API rules (validators, `internalQuery` vs `query`, pagination, actions with `"use node"`, etc.).
+- Convex agent skills can be installed with `npx convex ai-files install`.
 
 ### Design System
 - **Tokens:** `src/design-system/tokens/` — colors (light/dark palettes), spacing (4pt grid), radius, elevation, typography (Playfair Display / Inter / Baloo 2), iconography.
 - **Theme:** `src/design-system/theme/ThemeProvider.tsx` provides `themePreference`, `isDark`, and `colors`. Use `useAppTheme()` in components. Supports system/light/dark.
-- **Components:** `src/design-system/components/` — `ThemedText`, `ThemedButton`, `RecipeCard`, `IngredientItem`, `ServingScaler`, `ShoppingItem`, `Chip`, `Input`, `BottomNavigation`, etc.
+- **Components:** `src/design-system/components/` — `ThemedText`, `ThemedButton`, `RecipeCard`, `IngredientItem`, `ServingScaler`, `ShoppingItem`, `Chip`, `Input`, `Stepper`, `Select`, etc.
 - **Styling rules:**
   - Use **Uniwind** utility classes for layout (Tailwind for RN). Global styles in `global.css`.
   - Never hardcode colors in components — always source from `useAppTheme().colors`.
@@ -54,11 +54,6 @@ There is no test runner configured yet.
 - **Parser:** `src/ai/parser.ts` and `src/ai/extract.ts` handle raw text → structured draft.
 - **Prompts:** `src/ai/prompts.ts` contains LLM prompt templates.
 - **Important:** AI results are **always shown in a review screen** (`app/ai-review.tsx`) before saving. Never persist AI output silently.
-
-### Convex Integration
-- Convex is set up but used minimally: only the `seed.seedRecipes` mutation is called on mount to populate demo data.
-- When writing Convex code, **always read `convex/_generated/ai/guidelines.md` first** for API rules (validators, `internalQuery` vs `query`, pagination, actions with `"use node"`, etc.).
-- Convex agent skills can be installed with `npx convex ai-files install`.
 
 ### Navigation & Routing
 - File-based routing via Expo Router. Screens in `app/`.
@@ -83,6 +78,5 @@ There is no test runner configured yet.
 ## Reference Documents
 - `README.md` — tech stack, project structure, design direction.
 - `PRD.md` — product requirements, feature spec, release milestones.
-- `BACKEND_LOGIC.md` — data models, algorithms (unit conversion, ingredient merge, categorization), storage layer decisions.
 - `docs/AI-spec.md` — AI provider setup spec, error states, MVP scope.
 - `mise-design-system/docs/DESIGN_SYSTEM.md` — complete token + component specification.

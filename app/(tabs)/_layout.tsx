@@ -7,6 +7,7 @@ import {
   Home01Icon,
   CookBookIcon,
   Calendar03Icon,
+  ShoppingBag01Icon,
   Menu01Icon,
 } from "@hugeicons/core-free-icons";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
@@ -21,7 +22,8 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     { routeIndex: 0, label: t("tabs.home"), icon: Home01Icon },
     { routeIndex: 1, label: t("tabs.recipes"), icon: CookBookIcon },
     { routeIndex: 2, label: t("tabs.plan"), icon: Calendar03Icon },
-    { routeIndex: 3, label: t("tabs.more"), icon: Menu01Icon },
+    { routeIndex: 3, label: t("tabs.shopping"), icon: ShoppingBag01Icon },
+    { routeIndex: 4, label: t("tabs.more"), icon: Menu01Icon },
   ];
 
   return (
@@ -94,6 +96,7 @@ export default function TabLayout() {
       <Tabs.Screen name="index" options={{ title: t("tabs.home") }} />
       <Tabs.Screen name="recipes" options={{ title: t("tabs.recipes") }} />
       <Tabs.Screen name="plan" options={{ title: t("tabs.plan") }} />
+      <Tabs.Screen name="shopping" options={{ title: t("tabs.shopping") }} />
       <Tabs.Screen name="more" options={{ title: t("tabs.more") }} />
     </Tabs>
   );

@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { View, Pressable } from "react-native";
-import { ScrollView } from "react-native";
+import { View, Pressable, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useMutation } from "convex/react";
 import { useRouter } from "expo-router";
@@ -17,7 +16,6 @@ import {
   Moon02Icon,
   ComputerSettingsIcon,
   CheckmarkCircle01Icon,
-  Delete02Icon,
   Database02Icon,
   TranslateIcon,
   ArrowRight01Icon,

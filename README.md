@@ -2,7 +2,7 @@
 
 > *Mise en place — everything in its place.*
 
-Mise is a recipe organizer and meal planner for home cooks who want to stay organized without the clutter. Collect recipes, plan dinners or a whole week, and generate a single clean shopping list that combines and deduplicates ingredients across every meal. No accounts, no subscriptions, no internet required — your recipes live on your device.
+Mise is a recipe organizer and meal planner for home cooks who want to stay organized without the clutter. Collect recipes, plan dinners or a whole week, and generate a single clean shopping list that combines and deduplicates ingredients across every meal. No accounts, no subscriptions — your recipes live on Convex cloud.
 
 ---
 
@@ -12,7 +12,6 @@ Mise is a recipe organizer and meal planner for home cooks who want to stay orga
 - **Plan Meals** — Pick recipes for tonight or plan an entire week. Mise keeps your schedule tidy and editable.
 - **Smart Shopping Lists** — Mise merges all ingredients across planned recipes, combines duplicates, and groups everything by grocery category (Produce, Dairy, Pantry, etc.).
 - **Scale on the Fly** — Change serving sizes and ingredient amounts recalculate instantly.
-- **Always Offline** — Recipes, plans, and lists are stored locally. Works anywhere, even in the back of a grocery store with no signal.
 
 ---
 
@@ -23,12 +22,13 @@ Mise is a recipe organizer and meal planner for home cooks who want to stay orga
 | Framework | [Expo](https://expo.dev) SDK 54 |
 | Platform | React Native 0.81 + React 19 |
 | Navigation | Expo Router (file-based) |
+| Backend | [Convex](https://convex.dev) |
 | Styling | [Uniwind](https://github.com/expo/uniwind) (Tailwind utility classes for RN) |
 | Theme | Token-based light/dark with `useColorScheme` |
 | Typography | Playfair Display (headings) + Inter (body) + Baloo 2 (UI accents) |
 | Icons | Hugeicons React Native |
 | Animation | React Native Reanimated |
-| Storage | AsyncStorage / SQLite (local only) |
+| Storage | Convex (cloud) + expo-secure-store (AI keys) |
 
 ---
 
@@ -45,13 +45,21 @@ mise/
 │   │   └── more.tsx              # Settings, theme, about
 │   ├── recipe/[id].tsx           # Recipe detail + serving scaler
 │   └── add-recipe.tsx            # Add recipe (manual / photo / voice)
+├── convex/                       # Convex backend
+│   ├── schema.ts                 # 7 tables: recipes, ingredients, instructions, mealPlans, plannedMeals, shoppingLists, shoppingItems
+│   ├── recipes.ts / mealPlans.ts / shoppingLists.ts / seed.ts / reset.ts
+│   └── _generated/               # Auto-generated Convex types
 ├── src/
-│   ├── data/
-│   │   └── mockRecipes.ts        # Demo recipes + types
+│   ├── ai/                       # Provider-agnostic AI layer (Ollama, OpenAI, Anthropic, Gemini)
 │   ├── utils/
 │   │   ├── shopping.ts           # List generation, merging, categorization
 │   │   ├── unitConverter.ts      # Normalize, scale, simplify units
 │   │   └── fraction.ts           # Decimal → fraction formatting
+│   ├── hooks/
+│   │   ├── useAISettings.ts      # AI config load/save/test
+│   │   └── useVoiceRecording.ts  # Voice recording for recipe input
+│   ├── i18n/                     # Internationalization (en, vi)
+│   ├── types/index.ts            # Shared TypeScript types
 │   └── design-system/            # Theme, tokens, reusable components
 │       ├── tokens/
 │       │   ├── colors.ts         # Light & dark palettes
@@ -70,9 +78,7 @@ mise/
 │       │   ├── UnitSelect.tsx    # Unit dropdown
 │       │   ├── Chip.tsx          # Filter chip
 │       │   ├── Input.tsx         # Styled TextInput
-│       │   ├── SectionHeader.tsx # Shopping category header
-│       │   ├── BottomNavigation.tsx# Custom tab bar
-│       │   └── ...               # Slider, Stepper, Feedback, etc.
+│       │   └── SectionHeader.tsx # Shopping category header
 │       ├── theme/
 │       │   ├── ThemeProvider.tsx # Context + appearance logic
 │       │   ├── useAppTheme.ts    # Hook: colors, dark flag, preference
@@ -109,6 +115,9 @@ See [`mise-design-system/docs/DESIGN_SYSTEM.md`](mise-design-system/docs/DESIGN_
 # Install dependencies
 bun install
 
+# Create .env.local with your Convex deployment URL
+echo "EXPO_PUBLIC_CONVEX_URL=https://your-deployment.convex.cloud" > .env.local
+
 # Start the development server
 bun start
 
@@ -126,14 +135,13 @@ bun web
 
 | Feature | Status | Notes |
 |---|---|---|
-| Recipe list + search | ✅ Implemented | SQLite-backed, tag filtering, search |
+| Recipe list + search | ✅ Implemented | Convex-backed, tag filtering, search |
 | Recipe detail view | ✅ Implemented | Serving scaler, editable ingredients, persist to DB |
-| Add recipe (manual) | ✅ Implemented | Full form with validation, saves to SQLite |
+| Add recipe (manual) | ✅ Implemented | Full form with validation, saves to Convex |
 | Add recipe (photo) | 🏗️ UI scaffold | Needs OCR / image-to-recipe backend |
 | Add recipe (voice) | 🏗️ UI scaffold | Needs speech-to-text + NLP backend |
-| Meal planner | 🏗️ DB ready | Schema + CRUD ready; UI scaffold pending |
-| Shopping list generation | ✅ Implemented | DB-backed, merge, dedupe, categorize |
-| Offline storage | ✅ Implemented | `expo-sqlite` with FTS5 + migrations |
+| Meal planner | ✅ Implemented | Convex-backed, weekly view |
+| Shopping list generation | ✅ Implemented | Convex-backed, merge, dedupe, categorize |
 | Dark mode | ✅ Implemented | System + manual override |
 | i18n / units | 🏗️ Partial | US volume + weight units; metric planned |
 
